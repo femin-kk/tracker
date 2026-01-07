@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4F46E5">
+    <title>Mood Tracker</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiTW9vZCBUcmFja2VyIiwic2hvcnRfbmFtZSI6Ik1vb2QiLCJzdGFydF91cmwiOiIuLyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmZmZmZmYiLCJ0aGVtZV9jb2xvciI6IiM0RjQ2RTUiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJyUzRSUzQ3RleHQgeT0nLjllbScgZm9udC1zaXplPSc5MCclM0Xwn5iKJTNDL3RleHQlM0UlM0Mvc3ZnJTNFIiwic2l6ZXMiOiI1MTJ4NTEyIiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJwdXJwb3NlIjoiYW55IG1hc2thYmxlIn1dfQ==">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #4F46E5;
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .app-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: capitalize;
+        }
+
+        .app-btn:active {
+            transform: scale(0.95);
+        }
+
+        .app-btn.active {
+            background: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+        }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .mood-btn {
+            background: #F3F4F6;
+            color: #374151;
+            border: 2px solid transparent;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: capitalize;
+        }
+
+        .mood-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mood-btn.selected {
+            background: #4F46E5;
+            color: white;
+            border-color: #4338CA;
+        }
+
+        .action-btn {
+            width: 100%;
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: background 0.2s;
+        }
+
+        .action-btn:active {
+            background: #059669;
+        }
+
+        .action-btn.secondary {
+            background: #6B7280;
+        }
+
+        .action-btn.secondary:active {
+            background: #4B5563;
+        }
+
+        .action-btn.danger {
+            background: #EF4444;
+        }
+
+        .action-btn.danger:active {
+            background: #DC2626;
+        }
+
+        .status {
+            background: #FEF3C7;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #F59E0B;
+        }
+
+        .status-text {
+            color: #92400E;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .export-section {
+            display: flex;
+            gap: 8px;
+        }
+
+        .export-section button {
+            flex: 1;
+        }
+
+        .log-count {
+            text-align: center;
+            color: #6B7280;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Mood Tracker</h1>
+
+        <!-- Active Session Status -->
+        <div id="statusCard" class="card hidden">
+            <div class="status">
+                <div class="status-text" id="statusText"></div>
+            </div>
+        </div>
+
+        <!-- Select App Screen -->
+        <div id="selectAppScreen" class="card">
+            <h2>Select App</h2>
+            <div class="app-grid">
+                <button class="app-btn" data-app="reddit">Reddit</button>
+                <button class="app-btn" data-app="youtube">YouTube</button>
+                <button class="app-btn" data-app="reddit+">Reddit+</button>
+                <button class="app-btn" data-app="anki">Anki</button>
+                <button class="app-btn" data-app="stremio">Stremio</button>
+            </div>
+        </div>
+
+        <!-- Opening Mood Screen -->
+        <div id="openingMoodScreen" class="card hidden">
+            <h2>How are you feeling?</h2>
+            <p style="color: #6B7280; margin-bottom: 8px;">Before opening <span id="selectedApp" style="font-weight: 600;"></span></p>
+            <div class="mood-grid">
+                <button class="mood-btn" data-mood="bored">😑 Bored</button>
+                <button class="mood-btn" data-mood="ruminating">🤔 Ruminating</button>
+                <button class="mood-btn" data-mood="angry">😠 Angry</button>
+                <button class="mood-btn" data-mood="exhausted">😫 Exhausted</button>
+                <button class="mood-btn" data-mood="content">😌 Content</button>
+                <button class="mood-btn" data-mood="happy">😊 Happy</button>
+                <button class="mood-btn" data-mood="neutral">😐 Neutral</button>
+            </div>
+            <button id="confirmOpeningMood" class="action-btn" disabled>Start Session</button>
+            <button id="cancelOpening" class="action-btn secondary">Cancel</button>
+        </div>
+
+        <!-- Closing Mood Screen -->
+        <div id="closingMoodScreen" class="card hidden">
+            <h2>How do you feel now?</h2>
+            <p style="color: #6B7280; margin-bottom: 8px;">After using <span id="closingApp" style="font-weight: 600;"></span></p>
+            <div class="mood-grid">
+                <button class="mood-btn" data-mood="bored">😑 Bored</button>
+                <button class="mood-btn" data-mood="ruminating">🤔 Ruminating</button>
+                <button class="mood-btn" data-mood="angry">😠 Angry</button>
+                <button class="mood-btn" data-mood="exhausted">😫 Exhausted</button>
+                <button class="mood-btn" data-mood="content">😌 Content</button>
+                <button class="mood-btn" data-mood="happy">😊 Happy</button>
+                <button class="mood-btn" data-mood="neutral">😐 Neutral</button>
+            </div>
+            <button id="confirmClosingMood" class="action-btn" disabled>Complete Session</button>
+            <button id="skipClosing" class="action-btn secondary">Skip Closing</button>
+        </div>
+
+        <!-- Export Data -->
+        <div class="card">
+            <h2>Export Data</h2>
+            <div class="export-section">
+                <button id="exportBtn" class="action-btn">Download CSV</button>
+                <button id="clearDataBtn" class="action-btn danger">Clear All</button>
+            </div>
+            <div class="log-count" id="logCount">0 sessions logged</div>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZSA9PiBlLndhaXRVbnRpbChzZWxmLnNraXBXYWl0aW5nKCkpKTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGUgPT4gZS5yZXNwb25kV2l0aChmZXRjaChlLnJlcXVlc3QpKSk7')
+                .catch(() => {});
+        }
+
+        // State management
+        let state = {
+            currentSession: null,
+            logs: []
+        };
+
+        // Load state from memory
+        function loadState() {
+            const saved = localStorage.getItem('moodTrackerData');
+            if (saved) {
+                state = JSON.parse(saved);
+            }
+            updateUI();
+            updateLogCount();
+        }
+
+        // Save state to memory
+        function saveState() {
+            localStorage.setItem('moodTrackerData', JSON.stringify(state));
+            updateLogCount();
+        }
+
+        // UI Elements
+        const selectAppScreen = document.getElementById('selectAppScreen');
+        const openingMoodScreen = document.getElementById('openingMoodScreen');
+        const closingMoodScreen = document.getElementById('closingMoodScreen');
+        const statusCard = document.getElementById('statusCard');
+        const statusText = document.getElementById('statusText');
+        const selectedAppSpan = document.getElementById('selectedApp');
+        const closingAppSpan = document.getElementById('closingApp');
+        const confirmOpeningBtn = document.getElementById('confirmOpeningMood');
+        const confirmClosingBtn = document.getElementById('confirmClosingMood');
+        const cancelBtn = document.getElementById('cancelOpening');
+        const skipBtn = document.getElementById('skipClosing');
+        const exportBtn = document.getElementById('exportBtn');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+        const logCountEl = document.getElementById('logCount');
+
+        let selectedOpeningMood = null;
+        let selectedClosingMood = null;
+
+        // App selection
+        document.querySelectorAll('.app-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const app = btn.dataset.app;
+                selectedAppSpan.textContent = app;
+                state.currentSession = {
+                    app: app,
+                    openingTime: new Date().toISOString(),
+                    openingMood: null
+                };
+                showScreen('opening');
+            });
+        });
+
+        // Opening mood selection
+        openingMoodScreen.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                openingMoodScreen.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedOpeningMood = btn.dataset.mood;
+                confirmOpeningBtn.disabled = false;
+            });
+        });
+
+        confirmOpeningBtn.addEventListener('click', () => {
+            state.currentSession.openingMood = selectedOpeningMood;
+            saveState();
+            showScreen('active');
+            selectedOpeningMood = null;
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            state.currentSession = null;
+            selectedOpeningMood = null;
+            showScreen('select');
+        });
+
+        // Closing mood selection
+        closingMoodScreen.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                closingMoodScreen.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedClosingMood = btn.dataset.mood;
+                confirmClosingBtn.disabled = false;
+            });
+        });
+
+        confirmClosingBtn.addEventListener('click', () => {
+            completeSession(selectedClosingMood);
+            selectedClosingMood = null;
+        });
+
+        skipBtn.addEventListener('click', () => {
+            completeSession(null);
+        });
+
+        function completeSession(closingMood) {
+            const log = {
+                app: state.currentSession.app,
+                openingTime: state.currentSession.openingTime,
+                openingMood: state.currentSession.openingMood,
+                closingTime: new Date().toISOString(),
+                closingMood: closingMood
+            };
+            state.logs.push(log);
+            state.currentSession = null;
+            saveState();
+            showScreen('select');
+        }
+
+        // Screen management
+        function showScreen(screen) {
+            selectAppScreen.classList.add('hidden');
+            openingMoodScreen.classList.add('hidden');
+            closingMoodScreen.classList.add('hidden');
+            statusCard.classList.add('hidden');
+            
+            // Reset selections
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+            confirmOpeningBtn.disabled = true;
+            confirmClosingBtn.disabled = true;
+
+            if (screen === 'select') {
+                selectAppScreen.classList.remove('hidden');
+            } else if (screen === 'opening') {
+                openingMoodScreen.classList.remove('hidden');
+            } else if (screen === 'active') {
+                selectAppScreen.classList.remove('hidden');
+                statusCard.classList.remove('hidden');
+                statusText.textContent = `Active session: ${state.currentSession.app} (started ${new Date(state.currentSession.openingTime).toLocaleTimeString()})`;
+                document.querySelectorAll('.app-btn').forEach(btn => {
+                    if (btn.dataset.app === state.currentSession.app) {
+                        btn.classList.add('active');
+                        btn.textContent = '✓ Close ' + btn.dataset.app;
+                        btn.onclick = () => {
+                            closingAppSpan.textContent = state.currentSession.app;
+                            showScreen('closing');
+                        };
+                    } else {
+                        btn.style.opacity = '0.5';
+                        btn.disabled = true;
+                    }
+                });
+            } else if (screen === 'closing') {
+                closingMoodScreen.classList.remove('hidden');
+            }
+        }
+
+        function updateUI() {
+            if (state.currentSession) {
+                showScreen('active');
+            } else {
+                showScreen('select');
+            }
+        }
+
+        function updateLogCount() {
+            logCountEl.textContent = `${state.logs.length} session${state.logs.length !== 1 ? 's' : ''} logged`;
+        }
+
+        // Export to CSV
+        exportBtn.addEventListener('click', () => {
+            if (state.logs.length === 0) {
+                alert('No data to export yet!');
+                return;
+            }
+
+            const headers = ['App', 'Opening Date', 'Opening Time', 'Opening Mood', 'Closing Date', 'Closing Time', 'Closing Mood'];
+            const rows = state.logs.map(log => {
+                const openDate = new Date(log.openingTime);
+                const closeDate = new Date(log.closingTime);
+                return [
+                    log.app,
+                    openDate.toLocaleDateString(),
+                    openDate.toLocaleTimeString(),
+                    log.openingMood,
+                    closeDate.toLocaleDateString(),
+                    closeDate.toLocaleTimeString(),
+                    log.closingMood || 'skipped'
+                ];
+            });
+
+            const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mood-tracker-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // Clear all data
+        clearDataBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to delete all logged data? This cannot be undone.')) {
+                state = { currentSession: null, logs: [] };
+                saveState();
+                updateUI();
+                alert('All data cleared!');
+            }
+        });
+
+        // Initialize
+        loadState();
+    </script>
+</body>
+</html>
